@@ -1,6 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import CallbackQuery
 from aiogram.fsm.context import FSMContext
+from functools import wraps
 
 from database.crud import (
     get_orders_by_status,
@@ -21,11 +22,16 @@ router = Router()
 
 def admin_only(func):
     """Декоратор для проверки прав админа"""
-    async def wrapper(callback: CallbackQuery, *args, **kwargs):
+    @wraps(func)
+    async def wrapper(callback: CallbackQuery, **kwargs):
         if callback.from_user.id not in ADMIN_IDS:
             await callback.answer("У вас нет доступа", show_alert=True)
             return
-        return await func(callback, *args, **kwargs)
+        # Фильтруем kwargs, оставляя только те, которые принимает функция
+        import inspect
+        sig = inspect.signature(func)
+        filtered_kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
+        return await func(callback, **filtered_kwargs)
     return wrapper
 
 

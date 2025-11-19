@@ -31,7 +31,6 @@ async def show_bonus_balance(message: Message):
     for lvl in LOYALTY_TIERS:
         max_label = "∞" if lvl["max"] == float("inf") else f"{int(lvl['max'])} ₽"
         text += f"{lvl['emoji']} {lvl['name']} — {int(lvl['percent'] * 100)}% · от {int(lvl['min'])} ₽ до {max_label}\n"
-    text += "\n• Предъявляйте QR-код при оплате\n"
     text += "• Чем больше сумма покупок, тем выше уровень и кешбэк\n"
     text += "• ⭐ начисляются автоматически и тратятся по курсу 1 ⭐ = 1 ₽\n"
     

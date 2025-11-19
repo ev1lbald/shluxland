@@ -11,12 +11,6 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_IDS_STR = os.getenv("ADMIN_IDS", "")
 ADMIN_IDS = [int(admin_id.strip()) for admin_id in ADMIN_IDS_STR.split(",") if admin_id.strip()] if ADMIN_IDS_STR else []
 
-# Database (PostgreSQL)
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://postgres:postgres@localhost:5432/shawarma_bot"
-)
-
 # Delivery
 DELIVERY_PRICE = int(os.getenv("DELIVERY_PRICE", "100"))  # Стоимость доставки
 

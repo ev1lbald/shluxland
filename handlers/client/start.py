@@ -4,7 +4,7 @@ from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
-from database.crud import get_or_create_user, find_user_by_referral_code, add_bonus_to_user, get_orders_by_status
+from database.crud import get_or_create_user, find_user_by_referral_code, add_bonus_to_user, get_orders_by_status, update_user_referred_by
 from keyboards.client_kb import get_main_menu
 from keyboards.admin_kb import get_admin_main_menu
 from config import REFERRAL_BONUS_REFERRER, REFERRAL_BONUS_NEW, ADMIN_IDS
@@ -36,7 +36,7 @@ async def cmd_start(message: Message, state: FSMContext):
         if user.referred_by is None:  # Пользователь еще не был рефералом
             referrer = await find_user_by_referral_code(referral_code)
             if referrer and referrer.telegram_id != user.telegram_id:
-                user.referred_by = referrer.telegram_id
+                await update_user_referred_by(user.telegram_id, referrer.telegram_id)
                 await add_bonus_to_user(referrer.telegram_id, REFERRAL_BONUS_REFERRER)
                 await add_bonus_to_user(user.telegram_id, REFERRAL_BONUS_NEW)
                 

@@ -56,31 +56,8 @@ cp .env.example .env
 ```env
 BOT_TOKEN=your_bot_token_here
 ADMIN_IDS=123456789,987654321
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/shawarma_bot
 SHOP_ADDRESS=г. Москва, ул. Примерная, д. 1
 SHOP_PHONE=+7 (999) 123-45-67
-```
-
-### 4.1. Настройка PostgreSQL
-
-Перед запуском бота убедитесь, что PostgreSQL установлен и запущен:
-
-```bash
-# Установка PostgreSQL (Ubuntu/Debian)
-sudo apt-get install postgresql postgresql-contrib
-
-# Создание базы данных
-sudo -u postgres psql
-CREATE DATABASE shawarma_bot;
-CREATE USER postgres WITH PASSWORD 'postgres';
-GRANT ALL PRIVILEGES ON DATABASE shawarma_bot TO postgres;
-\q
-```
-
-Или используйте Docker:
-
-```bash
-docker run --name postgres-shawarma -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=shawarma_bot -p 5432:5432 -d postgres:15
 ```
 
 ### 5. Запуск бота
@@ -89,16 +66,21 @@ docker run --name postgres-shawarma -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB
 python bot.py
 ```
 
+При первом запуске автоматически создастся файл `data.json` с начальными данными меню.
+
 ## 📁 Структура проекта
 
 ```
 shawarma_bot/
 ├── bot.py              # Точка входа
 ├── config.py           # Конфигурация
+├── data.json           # JSON-хранилище данных (создается автоматически)
 ├── database/
-│   ├── models.py       # Модели SQLAlchemy
+│   ├── models.py       # Модели данных
 │   ├── crud.py         # CRUD операции
-│   └── init_db.py      # Инициализация БД и меню
+│   └── init_db.py      # Инициализация меню
+├── storage/
+│   └── json_db.py      # JSON-хранилище
 ├── handlers/
 │   ├── client/         # Клиентские хендлеры
 │   └── admin/          # Админские хендлеры
@@ -115,10 +97,8 @@ shawarma_bot/
 ## 🔧 Технический стек
 
 - **aiogram 3.x** - фреймворк для Telegram ботов
-- **SQLAlchemy** - ORM для работы с БД
-- **PostgreSQL** - база данных
-- **asyncpg** - async драйвер для PostgreSQL
-- **psycopg2** - PostgreSQL адаптер для SQLAlchemy
+- **JSON-хранилище** - простое файловое хранилище данных
+- **python-dotenv** - работа с переменными окружения
 
 ## 💰 Система бонусов
 
@@ -152,34 +132,20 @@ shawarma_bot/
 ### Для админов:
 Доступ к админ-панели автоматически через callback кнопки для пользователей из `ADMIN_IDS`.
 
-## 🗄️ База данных
+## 🗄️ Хранение данных
 
-База данных PostgreSQL. Таблицы создаются автоматически при первом запуске. Используется структура:
+Данные хранятся в файле `data.json` в корне проекта. Файл создается автоматически при первом запуске бота.
 
+Структура данных:
 - `users` - пользователи
 - `menu_items` - товары меню
 - `addons` - добавки
 - `orders` - заказы
-- `order_items` - позиции заказов
 
-**Важно:** Перед запуском бота убедитесь, что PostgreSQL установлен и база данных создана (см. раздел 4.1).
-
-## 🐳 Docker (опционально)
-
-Для продакшена можно использовать Docker. Пример `Dockerfile`:
-
-```dockerfile
-FROM python:3.11-slim
-
-WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-CMD ["python", "bot.py"]
-```
+**Важно:** 
+- Файл `data.json` создается автоматически при первом запуске
+- Рекомендуется делать резервные копии файла `data.json` для продакшена
+- Для продакшена с большим количеством пользователей рекомендуется использовать PostgreSQL или другую БД
 
 ## 📝 Лицензия
 
@@ -191,10 +157,8 @@ MIT License
 
 ## ⚠️ Примечания
 
-- Используется PostgreSQL в качестве базы данных
+- Используется JSON-файл для хранения данных - простое решение для MVP
 - Хранение корзины в памяти - для продакшена лучше использовать Redis
 - Платежи реализованы как заглушка - требуется доработка для реальной работы
 - Фото товаров можно загружать по URL или сохранять локально/S3
-- Убедитесь, что PostgreSQL установлен и база данных создана перед запуском бота
-
-# SHAVA
+- Для продакшена с большим количеством пользователей рекомендуется миграция на PostgreSQL

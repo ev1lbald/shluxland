@@ -1,6 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
+from aiogram.exceptions import TelegramBadRequest
 
 from database.crud import get_menu_items, get_menu_item, get_all_addons
 from keyboards.client_kb import (
@@ -57,7 +58,11 @@ async def show_category_items(callback: CallbackQuery):
         return
     
     # Показываем список товаров
-    category_emoji = "🌯" if category == "Шаурма" else "🦐"
+    category_emojis = {
+        "Шаурма и креветки": "🌯",
+        "Напитки": "🥤"
+    }
+    category_emoji = category_emojis.get(category, "🍽️")
     text = f"{category_emoji} *{category.upper()}*\n\n"
     text += "Выберите товар:"
     
@@ -87,6 +92,38 @@ async def show_item_details(callback: CallbackQuery):
         await callback.answer("Товар не найден", show_alert=True)
         return
     
+    # Если товар из категории "Напитки", сразу добавляем в корзину без добавок
+    if item.category == "Напитки":
+        user_id = callback.from_user.id
+        
+        # Добавляем в корзину без добавок
+        if user_id not in user_carts:
+            user_carts[user_id] = Cart()
+        else:
+            user_carts[user_id] = Cart(user_carts[user_id].to_dict())
+        
+        user_carts[user_id].add_item(item, [])
+        
+        # Возвращаемся к списку товаров категории
+        items = await get_menu_items(category=item.category)
+        category_emojis = {
+            "Шаурма и креветки": "🌯",
+            "Напитки": "🥤"
+        }
+        category_emoji = category_emojis.get(item.category, "🍽️")
+        text = f"{category_emoji} *{item.category.upper()}*\n\n"
+        text += "Выберите товар:"
+        
+        keyboard = get_menu_items_list_keyboard(items, item.category)
+        try:
+            await callback.message.edit_text(text, reply_markup=keyboard, parse_mode="Markdown")
+        except TelegramBadRequest:
+            # Сообщение уже содержит тот же текст, просто показываем уведомление
+            pass
+        await callback.answer("✅ Добавлено в корзину! 🛒")
+        return
+    
+    # Для остальных категорий показываем выбор добавок
     # Формируем текст с описанием
     text = ""
     
@@ -191,7 +228,11 @@ async def add_to_cart_done(callback: CallbackQuery):
     
     # Возвращаемся к списку товаров категории
     items = await get_menu_items(category=item.category)
-    category_emoji = "🌯" if item.category == "Шаурма" else "🦐"
+    category_emojis = {
+        "Шаурма и креветки": "🌯",
+        "Напитки": "🥤"
+    }
+    category_emoji = category_emojis.get(item.category, "🍽️")
     text = f"{category_emoji} *{item.category.upper()}*\n\n"
     text += "Выберите товар:"
     
@@ -216,7 +257,11 @@ async def add_to_cart_cancel(callback: CallbackQuery):
     
     # Возвращаемся к списку товаров категории
     items = await get_menu_items(category=item.category)
-    category_emoji = "🌯" if item.category == "Шаурма" else "🦐"
+    category_emojis = {
+        "Шаурма и креветки": "🌯",
+        "Напитки": "🥤"
+    }
+    category_emoji = category_emojis.get(item.category, "🍽️")
     text = f"{category_emoji} *{item.category.upper()}*\n\n"
     text += "Выберите товар:"
     

@@ -99,8 +99,8 @@ def get_menu_item_edit_keyboard(item_id: int):
 def get_category_choice_keyboard():
     """Выбор категории для нового товара"""
     builder = InlineKeyboardBuilder()
-    builder.add(InlineKeyboardButton(text="🌯 Шаурма", callback_data="admin:menu:category:Шаурма"))
-    builder.add(InlineKeyboardButton(text="🦐 Не шаурма", callback_data="admin:menu:category:Не шаурма"))
+    builder.add(InlineKeyboardButton(text="🌯 Шаурма и креветки", callback_data="admin:menu:category:Шаурма и креветки"))
+    builder.add(InlineKeyboardButton(text="🥤 Напитки", callback_data="admin:menu:category:Напитки"))
     builder.add(InlineKeyboardButton(text="➕ Добавки", callback_data="admin:menu:category:Добавки"))
     builder.adjust(1)
     return builder.as_markup()

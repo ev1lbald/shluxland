@@ -3,7 +3,7 @@ import logging
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 
-from config import BOT_TOKEN, DATABASE_URL
+from config import BOT_TOKEN
 from database import init_db
 from database.init_db import init_menu_data
 from handlers.client import (
@@ -51,32 +51,14 @@ async def main():
     dp.include_router(menu_edit_router)
     dp.include_router(stats_router)
     
-    # Инициализация базы данных
-    logger.info("Инициализация базы данных...")
-    logger.info(f"Подключение к БД: {DATABASE_URL.split('@')[0] if '@' in DATABASE_URL else DATABASE_URL}@...")
+    # Инициализация JSON-хранилища
+    logger.info("Инициализация JSON-хранилища...")
     try:
         await init_db()
         await init_menu_data()
-        logger.info("База данных инициализирована")
+        logger.info("JSON-хранилище инициализировано")
     except Exception as e:
-        error_msg = str(e)
-        if "Connect call failed" in error_msg or "Connection refused" in error_msg or "[Errno 61]" in error_msg:
-            logger.error("=" * 60)
-            logger.error("ОШИБКА: Не удалось подключиться к PostgreSQL!")
-            logger.error("=" * 60)
-            logger.error("Убедитесь, что PostgreSQL запущен и доступен.")
-            logger.error("")
-            logger.error("Проверьте:")
-            logger.error("1. PostgreSQL установлен и запущен")
-            logger.error("2. DATABASE_URL в .env файле корректен")
-            logger.error("3. База данных создана")
-            logger.error("")
-            logger.error("Быстрый запуск через Docker:")
-            logger.error("docker run --name postgres-shawarma -e POSTGRES_PASSWORD=postgres")
-            logger.error("  -e POSTGRES_DB=shawarma_bot -p 5432:5432 -d postgres:15")
-            logger.error("=" * 60)
-        else:
-            logger.error(f"Ошибка при инициализации базы данных: {e}")
+        logger.error(f"Ошибка при инициализации хранилища: {e}")
         return
     
     # Запуск бота

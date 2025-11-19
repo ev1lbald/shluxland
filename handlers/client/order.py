@@ -25,6 +25,7 @@ from utils.bonuses import (
     calculate_bonus_amount,
     get_loyalty_tier
 )
+from utils.notifications import notify_admins_new_order
 from config import SHOP_ADDRESS
 from datetime import datetime, timedelta, time
 from zoneinfo import ZoneInfo
@@ -305,6 +306,9 @@ async def complete_order(callback: CallbackQuery, state: FSMContext, bonus_used:
     # Помечаем заказ как новый
     await update_order_status(order.id, "new")
     
+    # Уведомляем администраторов о новом заказе
+    await notify_admins_new_order(callback.bot, order)
+    
     # Формируем сообщение
     text = f"✅ *Заказ #{order.id} принят!*\n\n"
     text += f"Сумма: {int(final_price)}₽\n"
@@ -341,7 +345,7 @@ async def cancel_order(callback: CallbackQuery):
     """Отменить заказ"""
     order_id = int(callback.data.split(":")[1])
     
-    order = await update_order_status(order_id, "cancelled")
+    await update_order_status(order_id, "cancelled")
     
     text = f"❌ Заказ #{order_id} отменен"
     await callback.message.edit_text(text, parse_mode="Markdown")

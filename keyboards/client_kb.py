@@ -16,8 +16,8 @@ def get_main_menu():
 def get_categories_keyboard():
     """Клавиатура категорий меню"""
     builder = InlineKeyboardBuilder()
-    builder.add(InlineKeyboardButton(text="🌯 Шаурма", callback_data="category:Шаурма"))
-    builder.add(InlineKeyboardButton(text="🦐 Не шаурма", callback_data="category:Не шаурма"))
+    builder.add(InlineKeyboardButton(text="🌯 Шаурма и креветки", callback_data="category:Шаурма и креветки"))
+    builder.add(InlineKeyboardButton(text="🥤 Напитки", callback_data="category:Напитки"))
     builder.adjust(1)
     return builder.as_markup()
 
@@ -102,7 +102,37 @@ def get_cart_keyboard(cart_items_count: int = 0):
     if cart_items_count > 0:
         builder.add(InlineKeyboardButton(text="💳 Оформить заказ", callback_data="checkout"))
         builder.add(InlineKeyboardButton(text="🗑️ Очистить корзину", callback_data="clear_cart"))
-    builder.add(InlineKeyboardButton(text="✏️ Изменить", callback_data="edit_cart"))
+        builder.add(InlineKeyboardButton(text="✏️ Изменить", callback_data="edit_cart"))
+    else:
+        builder.add(InlineKeyboardButton(text="🍽️ Меню", callback_data="menu_categories"))
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+def get_cart_items_list_keyboard(cart_items: list):
+    """Клавиатура со списком позиций корзины для выбора редактирования"""
+    builder = InlineKeyboardBuilder()
+    
+    for i, item in enumerate(cart_items):
+        # Формируем название позиции
+        name = item.get('name', 'Товар')
+        quantity = item.get('quantity', 1)
+        price = int(item.get('price', 0))
+        
+        # Если есть добавки, показываем их кратко
+        addons_text = ""
+        if item.get('addons'):
+            addons_count = len(item['addons'])
+            if addons_count > 0:
+                addons_text = f" (+{addons_count})"
+        
+        text = f"{i+1}. {name} ×{quantity}{addons_text} — {price}₽"
+        builder.add(InlineKeyboardButton(
+            text=text,
+            callback_data=f"cart_edit_item:{i}"
+        ))
+    
+    builder.add(InlineKeyboardButton(text="◀️ Назад в корзину", callback_data="cart"))
     builder.adjust(1)
     return builder.as_markup()
 
@@ -113,7 +143,7 @@ def get_cart_item_keyboard(item_index: int):
     builder.add(InlineKeyboardButton(text="➕", callback_data=f"cart_item_inc:{item_index}"))
     builder.add(InlineKeyboardButton(text="➖", callback_data=f"cart_item_dec:{item_index}"))
     builder.add(InlineKeyboardButton(text="🗑️ Удалить", callback_data=f"cart_item_del:{item_index}"))
-    builder.add(InlineKeyboardButton(text="◀️ Назад в корзину", callback_data="cart"))
+    builder.add(InlineKeyboardButton(text="◀️ Назад к выбору позиции", callback_data="edit_cart"))
     builder.adjust(2, 1, 1)
     return builder.as_markup()
 

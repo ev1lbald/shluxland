@@ -2,6 +2,8 @@ from aiogram import Router, F
 from aiogram.types import CallbackQuery, Message
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+from functools import wraps
+import inspect
 
 from database.crud import (
     get_menu_items,
@@ -24,13 +26,17 @@ router = Router()
 
 def admin_only(func):
     """Декоратор для проверки прав админа"""
-    async def wrapper(callback_or_message: CallbackQuery | Message, *args, **kwargs):
+    @wraps(func)
+    async def wrapper(callback_or_message: CallbackQuery | Message, **kwargs):
         user_id = callback_or_message.from_user.id if isinstance(callback_or_message, CallbackQuery) else callback_or_message.from_user.id
         if user_id not in ADMIN_IDS:
             if isinstance(callback_or_message, CallbackQuery):
                 await callback_or_message.answer("У вас нет доступа", show_alert=True)
             return
-        return await func(callback_or_message, *args, **kwargs)
+        # Фильтруем kwargs, оставляя только те, которые принимает функция
+        sig = inspect.signature(func)
+        filtered_kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
+        return await func(callback_or_message, **filtered_kwargs)
     return wrapper
 
 
@@ -188,6 +194,12 @@ async def process_field_edit(message: Message, state: FSMContext):
             "is_hit": "HIT" in tags,
             "is_vegan": "VEGAN" in tags
         }
+    elif field == "weight":
+        # Маппинг weight на weight_size
+        update_data = {"weight_size": value}
+    elif field == "image":
+        # Маппинг image на image_url
+        update_data = {"image_url": value}
     else:
         update_data = {field: value}
     
