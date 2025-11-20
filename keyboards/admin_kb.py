@@ -49,7 +49,6 @@ def get_menu_management_keyboard():
     builder.add(InlineKeyboardButton(text="✏️ Редактировать товар", callback_data="admin:menu:edit"))
     builder.add(InlineKeyboardButton(text="🗑️ Удалить товар", callback_data="admin:menu:delete"))
     builder.add(InlineKeyboardButton(text="🔄 Изменить наличие", callback_data="admin:menu:availability"))
-    builder.add(InlineKeyboardButton(text="💰 Изменить цену", callback_data="admin:menu:price"))
     builder.add(InlineKeyboardButton(text="◀️ Назад", callback_data="admin:main"))
     builder.adjust(1)
     return builder.as_markup()

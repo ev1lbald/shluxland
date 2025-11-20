@@ -20,6 +20,6 @@ REFERRAL_BONUS_REFERRER = int(os.getenv("REFERRAL_BONUS_REFERRER", "100"))
 REFERRAL_BONUS_NEW = int(os.getenv("REFERRAL_BONUS_NEW", "50"))
 
 # Shop address
-SHOP_ADDRESS = os.getenv("SHOP_ADDRESS", "г. Москва, ул. Примерная, д. 1")
-SHOP_PHONE = os.getenv("SHOP_PHONE", "+7 (999) 123-45-67")
+SHOP_ADDRESS = os.getenv("SHOP_ADDRESS", "г. Москва, ул. Ленинградский проспект, д. 80, к. 1")
+SHOP_PHONE = os.getenv("SHOP_PHONE", "+7 (495) 123-45-67")
 

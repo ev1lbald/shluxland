@@ -89,9 +89,10 @@ async def show_contacts(message: Message):
     text = "📞 *Контакты*\n\n"
     text += f"📍 *Адрес:* {SHOP_ADDRESS}\n"
     text += f"☎️ *Телефон:* {SHOP_PHONE}\n\n"
+    text += "🗺️ [Открыть на карте](https://yandex.ru/maps/org/shaurlyandiya/80485307718/)\n\n"
     text += "Мы работаем для вас! 🌯"
     
-    await message.answer(text, parse_mode="Markdown")
+    await message.answer(text, parse_mode="Markdown", disable_web_page_preview=True)
 
 
 @router.message(Command("invite"))

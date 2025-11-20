@@ -81,11 +81,36 @@ async def toggle_availability(callback: CallbackQuery):
     await callback.answer()
 
 
+@router.callback_query(F.data.startswith("admin:menu:toggle_availability:page:"))
+@admin_only
+async def toggle_availability_page(callback: CallbackQuery):
+    """Обработка пагинации для изменения наличия"""
+    page = int(callback.data.split(":")[4])
+    
+    items = await get_menu_items(is_available=None)
+    
+    if not items:
+        await callback.answer("Нет товаров в меню", show_alert=True)
+        return
+    
+    text = "🔄 *Изменение наличия*\n\n"
+    text += "Выберите товар:"
+    
+    keyboard = get_menu_items_list_keyboard(items, "toggle_availability", page=page)
+    await callback.message.edit_text(text, reply_markup=keyboard, parse_mode="Markdown")
+    await callback.answer()
+
+
 @router.callback_query(F.data.startswith("admin:menu:toggle_availability:"))
 @admin_only
 async def toggle_item_availability(callback: CallbackQuery):
     """Переключить наличие конкретного товара"""
-    item_id = int(callback.data.split(":")[3])
+    parts = callback.data.split(":")
+    # Проверяем, не является ли это пагинацией
+    if len(parts) > 4 and parts[3] == "page":
+        return  # Это обработает другой обработчик
+    
+    item_id = int(parts[3])
     
     item = await get_menu_item(item_id)
     if item:
@@ -93,6 +118,7 @@ async def toggle_item_availability(callback: CallbackQuery):
         await callback.answer("Наличие изменено")
         
         items = await get_menu_items(is_available=None)
+        # Сохраняем текущую страницу (если была)
         keyboard = get_menu_items_list_keyboard(items, "toggle_availability")
         await callback.message.edit_reply_markup(reply_markup=keyboard)
     else:
@@ -117,11 +143,36 @@ async def edit_menu_item_list(callback: CallbackQuery):
     await callback.answer()
 
 
+@router.callback_query(F.data.startswith("admin:menu:edit:page:"))
+@admin_only
+async def edit_menu_page(callback: CallbackQuery):
+    """Обработка пагинации для редактирования"""
+    page = int(callback.data.split(":")[4])
+    
+    items = await get_menu_items(is_available=None)
+    
+    if not items:
+        await callback.answer("Нет товаров в меню", show_alert=True)
+        return
+    
+    text = "✏️ *Редактирование товаров*\n\n"
+    text += "Выберите товар:"
+    
+    keyboard = get_menu_items_list_keyboard(items, "edit", page=page)
+    await callback.message.edit_text(text, reply_markup=keyboard, parse_mode="Markdown")
+    await callback.answer()
+
+
 @router.callback_query(F.data.startswith("admin:menu:edit:"))
 @admin_only
 async def edit_menu_item(callback: CallbackQuery):
     """Редактирование конкретного товара"""
-    item_id = int(callback.data.split(":")[3])
+    parts = callback.data.split(":")
+    # Проверяем, не является ли это пагинацией
+    if len(parts) > 4 and parts[3] == "page":
+        return  # Это обработает другой обработчик
+    
+    item_id = int(parts[3])
     
     item = await get_menu_item(item_id)
     if not item:
@@ -337,11 +388,36 @@ async def delete_menu_item_list(callback: CallbackQuery):
     await callback.answer()
 
 
+@router.callback_query(F.data.startswith("admin:menu:delete:page:"))
+@admin_only
+async def delete_menu_page(callback: CallbackQuery):
+    """Обработка пагинации для удаления"""
+    page = int(callback.data.split(":")[4])
+    
+    items = await get_menu_items(is_available=None)
+    
+    if not items:
+        await callback.answer("Нет товаров в меню", show_alert=True)
+        return
+    
+    text = "🗑️ *Удаление товаров*\n\n"
+    text += "Выберите товар для удаления:"
+    
+    keyboard = get_menu_items_list_keyboard(items, "delete", page=page)
+    await callback.message.edit_text(text, reply_markup=keyboard, parse_mode="Markdown")
+    await callback.answer()
+
+
 @router.callback_query(F.data.startswith("admin:menu:delete:"))
 @admin_only
 async def delete_menu_item_handler(callback: CallbackQuery):
     """Удаление товара"""
-    item_id = int(callback.data.split(":")[3])
+    parts = callback.data.split(":")
+    # Проверяем, не является ли это пагинацией
+    if len(parts) > 4 and parts[3] == "page":
+        return  # Это обработает другой обработчик
+    
+    item_id = int(parts[3])
     
     item = await get_menu_item(item_id)
     if item:
